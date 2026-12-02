@@ -250,9 +250,24 @@ fun ProfileRow(repo: HubRepository, s: Snapshot, online: Boolean) {
     val scope = rememberCoroutineScope()
     var pending by remember { mutableStateOf<String?>(null) }
     Text("Perfil de desempenho", fontWeight = FontWeight.SemiBold)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf("economico", "equilibrado", "desempenho").forEach { p ->
-            FilterChip(selected = s.run?.profile == p, onClick = { pending = p }, enabled = online, label = { Text(profileLabel(p)) })
+            FilterChip(
+                selected = s.run?.profile == p,
+                onClick = { pending = p },
+                enabled = online,
+                modifier = Modifier.weight(1f),
+                label = {
+                    Text(
+                        profileLabel(p),
+                        maxLines = 1,
+                        fontSize = 12.sp,
+                        softWrap = false,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    )
+                },
+            )
         }
     }
     pending?.let { p ->

@@ -396,7 +396,22 @@ impl MinerManager {
         chm_core::validate::worker_name(&req.worker).map_err(|e| crate::MiningError::Msg(e.to_string()))?;
         let port = free_local_port()?;
         let token = chm_security::random_token(24);
+        let avail_mb = {
+            let mut s = sysinfo::System::new();
+            s.refresh_memory();
+            s.available_memory() / 1024 / 1024
+        };
+        let rx_mode = crate::xmrig::choose_randomx_mode(avail_mb);
+        if rx_mode == "light" {
+            let msg = format!(
+                "Pouca memória livre ({avail_mb} MB; o modo rápido precisa de {} MB). Usando o modo leve do RandomX: mais lento, mas evita que o computador use o disco como memória. Feche programas e reinicie a mineração para usar o modo rápido.",
+                crate::xmrig::RANDOMX_FAST_MIN_FREE_MB
+            );
+            push_log(&self.logs, format!("[CryptoMiner Hub] {msg}"));
+            let _ = self.db.add_event("warning", "low-memory", &msg, inner.session_id);
+        }
         let cfg = build_config(&XmrigRunConfig {
+            randomx_mode: rx_mode.to_string(),
             algorithm: req.algorithm.clone(),
             pool: req.pool.clone(),
             server_index: req.server_index,

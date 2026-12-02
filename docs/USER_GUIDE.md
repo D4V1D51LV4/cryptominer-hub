@@ -108,7 +108,7 @@ Para remover um celular: **Conectar smartphone → Revogar**.
 
 ![Conectar smartphone](images/pairing.png)
 
-<img src="images/android-pair.png" width="300" alt="Tela inicial do CryptoMiner Hub Mobile">
+<img src="images/android-pair.png" width="240" alt="Tela de pareamento do CryptoMiner Hub Mobile"> <img src="images/android-mining.png" width="240" alt="Celular acompanhando a mineração do computador">
 
 
 ## 15. Solucionar erros

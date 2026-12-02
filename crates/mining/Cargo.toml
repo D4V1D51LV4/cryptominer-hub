@@ -14,6 +14,7 @@ chm-core.workspace = true
 chm-hardware.workspace = true
 chm-security.workspace = true
 chm-storage.workspace = true
+sysinfo.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

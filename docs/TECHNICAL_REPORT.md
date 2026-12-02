@@ -32,7 +32,9 @@ Data: 2026-12-02 · Ambiente de desenvolvimento: Windows 11 Home (26300), Intel 
 | Proteções: bateria, temperatura, limites de CPU, perfis | Implementado | testes `thermal_*`, `profile::*`; padrões seguros testados |
 | Serviço REST/WS, pareamento QR, sessões, revogação, limite de tentativas | Implementado | 3 testes TLS reais (Rust) + teste de interoperabilidade Kotlin ↔ servidor Rust real |
 | App Android (painel, controles com confirmação, perfis, gráficos, histórico, notificações, reconexão, revogação) | Implementado | APK release instalado e aberto no emulador Android 16 (API 36) sem falhas; 6 testes JVM |
-| Pareamento com câmera em celular físico | **Não testado** | nenhum aparelho conectado durante o desenvolvimento |
+| Pareamento com câmera em celular físico | **Testado** | Redmi 13C (23100RN82L, Android 15) na mesma Wi-Fi: QR Code escaneado pelo usuário, código de 6 dígitos conferido e autorização clicada no computador; aparelho registrado como "Xiaomi 23100RN82L" |
+| Controle remoto real pelo celular | **Testado** | tocando no celular: Iniciar → XMRig real minerando na SupportXMR; Pausar (motivo "remote") → Retomar → Encerrar com confirmação; cada comando registrado no histórico do PC com o nome do aparelho; 1 share aceita durante o teste; após atualizar desktop e APK o pareamento continuou válido (mesmo certificado) |
+| Escolha do modo de memória do RandomX | Corrigido após teste real | com 87% da RAM ocupada o modo "auto" do XMRig alocou 2,3 GB e o hashrate caiu para ~1 H/s (paginação). Agora o app decide pela RAM **livre**: < 2,4 GB → modo leve, com aviso. Resultado no mesmo PC: ~37 H/s estáveis (796 MB livres) |
 | Instaladores Windows (.exe NSIS e .msi) | Gerados e testados | instalação silenciosa, atalho no menu Iniciar, abertura, navegação das 12 telas e desinstalação verificadas |
 | Linux AppImage/DEB | **Não gerados localmente** | não há Linux/WSL nesta máquina; script e workflow de CI prontos |
 | macOS | Não implementado/testado | catálogo já contém builds macOS do XMRig |
@@ -50,7 +52,7 @@ Resultado consolidado em `releases/test-results.txt` (gerado por `scripts/test.p
 | Rust — banco SQLite (migrações, carteiras, sessões, dispositivos) | 4 | aprovados |
 | Rust — segurança (tokens, hash, Credential Manager real, TLS) | 4 | aprovados |
 | Rust — calculadora + APIs reais de mercado/rede | 10 | aprovados |
-| Rust — mineração (instalador, config XMRig, API, máscara) | 8 | aprovados |
+| Rust — mineração (instalador, config XMRig, API, máscara, modo de memória) | 9 | aprovados |
 | Rust — gerenciador com minerador SIMULADO (ciclo completo, falha + reinício, parada do usuário, executável adulterado) | 4 | aprovados |
 | Rust — laço de telemetria | 1 | aprovado |
 | Rust — serviço remoto TLS (pareamento, sessão, comando, revogação, força bruta) | 3 | aprovados |
@@ -67,7 +69,7 @@ Resultado consolidado em `releases/test-results.txt` (gerado por `scripts/test.p
 2. O teste de mineração real durou ~90 s; não houve ainda pagamento da pool (mínimo 0,3 XMR), portanto a tela "registrado pela pool" foi validada com share/hashes, não com pagamento.
 3. Temperatura de CPU não legível no Windows sem sensor exposto (LibreHardwareMonitor resolve).
 4. Pacotes Linux e macOS não gerados/testados localmente.
-5. Pareamento por câmera não testado em celular físico; notificações em segundo plano limitadas a 15 min pelo Android.
+5. Notificações em segundo plano limitadas a 15 min pelo Android (com o app aberto são imediatas). Em notebooks com pouca RAM livre o RandomX roda no modo leve (~37 H/s neste PC contra ~500–700 H/s no modo rápido): feche programas para liberar ≥ 2,4 GB.
 6. Sem assinatura Authenticode nos instaladores Windows; sem servidor de atualização automática do aplicativo.
 7. Assinatura PGP do XMRig (`SHA256SUMS.sig`) não verificada (hash fixado + SHA256SUMS + digest do GitHub).
 8. Perfis de GPU e ASIC: somente arquitetura/detecção.
@@ -80,12 +82,11 @@ Veja [INSTALLATION.md](INSTALLATION.md#compilação-desenvolvedores).
 ## 7. Hashes SHA-256 dos arquivos distribuídos
 | Arquivo | Tamanho | SHA-256 |
 |---|---|---|
-| CRYPTOMINER-HUB-ANDROID.aab | 3.68 MB | `be54e8a66b7ca408cb04c6d817671686a5a2ce481f6a695a0704899cc2e7c2a4` |
-| CRYPTOMINER-HUB-ANDROID.apk | 2.8 MB | `ff1710184a08c429629eafba9cddcfb5748e4fbf41e902ca6ddb8b4a8013cf52` |
-| CRYPTOMINER-HUB-ANDROID-debug.apk | 66.54 MB | `68c5ba0a3ed26f12ed95e20bd95f7acf60b87be2de7912106c872f405d260964` |
-| CRYPTOMINER-HUB-WINDOWS-x64.msi | 5.95 MB | `ddae9ef389c27edb6bbfb07ba730f9cb3da1acc0e038c01e178a4f9ccdc01578` |
-| CRYPTOMINER-HUB-WINDOWS-x64-SETUP.exe | 4.44 MB | `e10cf44dc256e3d5efd0b890af14e74ad438e0b0ecb9c49a39ccc1c945902cd2` |
+| CRYPTOMINER-HUB-ANDROID.aab | 3.68 MB | `c0e1018ca659baf7037e6fa3a4b4a88d0664abcc2659583c41dcfa40f6c71343` |
+| CRYPTOMINER-HUB-ANDROID.apk | 2.8 MB | `7a46c406249ae31b0babf5be38f642fc6bd411a929c525dbfe92be8a94b2beaf` |
+| CRYPTOMINER-HUB-ANDROID-debug.apk | 66.54 MB | `3708084a45f82015f530126566a8e22ef8ab97d612f47f4a39fd5e7f414960f2` |
+| CRYPTOMINER-HUB-WINDOWS-x64.msi | 5.95 MB | `ef7b1821479367caab405405ba3247dadec92d79f1e13d0bb56c056159901d95` |
+| CRYPTOMINER-HUB-WINDOWS-x64-SETUP.exe | 4.44 MB | `24f4fb746e999e356eb19e29ef8ccdfb26ff0dd3765f89c5f6e499dc4d11a1b8` |
 
 Certificado de assinatura do APK (SHA-256): `4b12d710c0476d0723a2ae4d23d487eff069b98c0be752b5178149a7c29f5e09`
-
 O hash do ZIP do código-fonte e dos PDFs está em `releases/SHA256SUMS.txt` (não podem constar dentro do próprio relatório).

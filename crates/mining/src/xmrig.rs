@@ -24,6 +24,26 @@ pub struct XmrigRunConfig {
     pub cpu: CpuParams,
     pub api_port: u16,
     pub api_token: String,
+    /// "fast" (dataset de ~2,3 GB) ou "light" (256 MB). Decidido pela RAM LIVRE:
+    /// o modo "auto" do XMRig considera a RAM total e, com pouca memória livre,
+    /// o dataset vai para o arquivo de paginação e o hashrate despenca.
+    #[serde(default = "default_rx_mode")]
+    pub randomx_mode: String,
+}
+
+fn default_rx_mode() -> String {
+    "auto".into()
+}
+
+/// RAM livre mínima (MB) para usar o modo rápido do RandomX com folga para o sistema.
+pub const RANDOMX_FAST_MIN_FREE_MB: u64 = 2400;
+
+pub fn choose_randomx_mode(available_mb: u64) -> &'static str {
+    if available_mb >= RANDOMX_FAST_MIN_FREE_MB {
+        "fast"
+    } else {
+        "light"
+    }
 }
 
 pub fn build_config(c: &XmrigRunConfig) -> MResult<Value> {
@@ -74,7 +94,7 @@ pub fn build_config(c: &XmrigRunConfig) -> MResult<Value> {
         "randomx": {
             "init": -1,
             "init-avx2": -1,
-            "mode": "auto",
+            "mode": if ["fast", "light", "auto"].contains(&c.randomx_mode.as_str()) { c.randomx_mode.as_str() } else { "auto" },
             "1gb-pages": false,
             "rdmsr": false,
             "wrmsr": false,
@@ -255,7 +275,15 @@ mod tests {
             cpu: CpuParams { max_threads_hint: 50, priority: 1, yield_cpu: true },
             api_port: 12345,
             api_token: "tok".into(),
+            randomx_mode: "light".into(),
         }
+    }
+
+    #[test]
+    fn randomx_mode_by_free_memory() {
+        assert_eq!(choose_randomx_mode(4000), "fast");
+        assert_eq!(choose_randomx_mode(2289), "light");
+        assert_eq!(build_config(&cfg()).unwrap()["randomx"]["mode"], "light");
     }
 
     #[test]
