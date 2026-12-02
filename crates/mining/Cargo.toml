@@ -1,0 +1,41 @@
+[package]
+name = "chm-mining"
+description = "CryptoMiner Hub - miner adapters (XMRig), verified installer, process supervision, pool APIs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+# Compila o minerador SIMULADO usado somente nos testes automatizados.
+test-fake-miner = []
+
+[dependencies]
+chm-core.workspace = true
+chm-hardware.workspace = true
+chm-security.workspace = true
+chm-storage.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+chrono.workspace = true
+tokio.workspace = true
+reqwest.workspace = true
+tracing.workspace = true
+rand.workspace = true
+zip = { version = "2", default-features = false, features = ["deflate"] }
+flate2 = "1"
+tar = "0.4"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_System_JobObjects", "Win32_Foundation", "Win32_Security", "Win32_System_Threading"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[[bin]]
+name = "chm-fake-miner"
+path = "src/bin/fake_miner.rs"
+required-features = ["test-fake-miner"]

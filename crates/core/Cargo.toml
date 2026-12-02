@@ -1,0 +1,15 @@
+﻿[package]
+name = "chm-core"
+description = "CryptoMiner Hub - models, coin/pool/miner catalog, validation and settings"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tiny-keccak = { version = "2", features = ["keccak"] }
+
+[dev-dependencies]
+tempfile.workspace = true

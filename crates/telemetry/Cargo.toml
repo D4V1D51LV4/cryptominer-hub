@@ -1,0 +1,16 @@
+[package]
+name = "chm-telemetry"
+description = "CryptoMiner Hub - history aggregation and report export (CSV/XLSX)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chm-storage.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+rust_xlsxwriter = "0.79"
+
+[dev-dependencies]
+tempfile.workspace = true

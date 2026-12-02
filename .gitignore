@@ -1,0 +1,32 @@
+# Rust
+/target/
+# Node / Vite
+node_modules/
+apps/desktop/dist/
+# Tauri gerado
+apps/desktop/src-tauri/gen/
+# Android
+apps/android/.gradle/
+apps/android/build/
+apps/android/app/build/
+apps/android/local.properties
+apps/android/.idea/
+*.iml
+# Chaves e segredos — NUNCA versionar
+*.jks
+*.keystore
+keystore.properties
+*.pem
+.env
+# Artefatos de distribuição (gerados pelos scripts)
+releases/**/*.exe
+releases/**/*.msi
+releases/**/*.apk
+releases/**/*.aab
+releases/**/*.AppImage
+releases/**/*.deb
+releases/**/*.zip
+releases/**/*.pdf
+# Sistema
+.DS_Store
+Thumbs.db

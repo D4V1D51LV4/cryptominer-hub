@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sem tráfego em texto puro. A confiança no computador vem do certificate pinning
+     (impressão digital SHA-256 recebida no QR Code), implementado no cliente OkHttp. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

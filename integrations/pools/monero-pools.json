@@ -1,0 +1,105 @@
+[
+  {
+    "id": "supportxmr",
+    "coin": "monero",
+    "name": "SupportXMR",
+    "kind": "pool",
+    "website": "https://supportxmr.com/",
+    "servers": [
+      { "host": "pool.supportxmr.com", "port": 3333, "tls": false, "description": "Hardware simples (a pool indica 'até 30-40 H/s'; dificuldade inicial baixa)" },
+      { "host": "pool.supportxmr.com", "port": 443, "tls": true, "description": "Conexão criptografada (TLS), atravessa firewalls" },
+      { "host": "pool.supportxmr.com", "port": 5555, "tls": false, "description": "Hardware intermediário" },
+      { "host": "pool.supportxmr.com", "port": 7777, "tls": false, "description": "Hardware potente" }
+    ],
+    "fee_percent": 0.6,
+    "fee_source": "https://supportxmr.com/api/config (pplns_fee)",
+    "min_payout": 0.3,
+    "payout_scheme": "PPLNS",
+    "api": { "kind": "nodejs-pool", "base_url": "https://supportxmr.com/api" },
+    "notes": ["Pagamento mínimo padrão 0,3 XMR; pode ser reduzido no painel da pool (com taxa de saque)."],
+    "verified_at": "2026-12-01",
+    "beginner_summary": "Pool grande e antiga, taxa baixa (0,6%), pagamento por participação (PPLNS). Boa escolha para começar."
+  },
+  {
+    "id": "moneroocean",
+    "coin": "monero",
+    "name": "MoneroOcean",
+    "kind": "pool",
+    "website": "https://moneroocean.stream/",
+    "servers": [
+      { "host": "gulf.moneroocean.stream", "port": 10001, "tls": false, "description": "Dificuldade inicial 1 KH/s (PCs comuns)" },
+      { "host": "gulf.moneroocean.stream", "port": 443, "tls": true, "description": "Conexão criptografada (TLS)" }
+    ],
+    "fee_percent": 0.0,
+    "fee_source": "https://api.moneroocean.stream/config (pplns_fee = 0; há taxa de saque abaixo de 4 XMR, máx. 0,0004 XMR)",
+    "min_payout": 0.003,
+    "payout_scheme": "PPLNS",
+    "api": { "kind": "nodejs-pool", "base_url": "https://api.moneroocean.stream" },
+    "notes": [
+      "Pagamento padrão 0,3 XMR; mínimo configurável 0,003 XMR.",
+      "A pool foi feita para troca automática de algoritmo com um XMRig modificado; com o XMRig oficial minera apenas RandomX (rx/0)."
+    ],
+    "verified_at": "2026-12-01",
+    "beginner_summary": "Sem taxa de pool, pagamento mínimo baixo. Interface com mais opções."
+  },
+  {
+    "id": "hashvault",
+    "coin": "monero",
+    "name": "HashVault",
+    "kind": "pool",
+    "website": "https://monero.hashvault.pro/",
+    "servers": [
+      { "host": "pool.hashvault.pro", "port": 443, "tls": true, "description": "Endpoint global (TLS) informado pela API da pool" }
+    ],
+    "fee_percent": null,
+    "fee_source": "Não confirmada por API pública; consulte o site da pool.",
+    "min_payout": null,
+    "payout_scheme": "PPLNS (consulte o site)",
+    "api": null,
+    "notes": ["As recompensas desta pool não são consultadas automaticamente pelo aplicativo; acompanhe pelo site."],
+    "verified_at": "2026-12-01",
+    "beginner_summary": "Pool com servidores em vários países. Taxas e pagamento mínimo devem ser conferidos no site."
+  },
+  {
+    "id": "p2pool-local",
+    "coin": "monero",
+    "name": "P2Pool (nó próprio)",
+    "kind": "p2pool",
+    "website": "https://p2pool.io/",
+    "servers": [
+      { "host": "127.0.0.1", "port": 3333, "tls": false, "description": "Stratum do P2Pool rodando neste computador" }
+    ],
+    "fee_percent": 0.0,
+    "fee_source": "https://p2pool.io/ (pool descentralizada sem taxa)",
+    "min_payout": null,
+    "payout_scheme": "PPLNS descentralizado (pagamento direto no bloco)",
+    "api": null,
+    "notes": [
+      "AVANÇADO: exige o nó Monero (monerod) sincronizado e o P2Pool em execução, instalados e mantidos pelo usuário.",
+      "Use o endereço principal (começa com 4). Subendereços não são aceitos pelo P2Pool."
+    ],
+    "verified_at": "2026-12-01",
+    "beginner_summary": "Descentralizada e sem taxa, mas exige instalar e manter um nó Monero completo. Não recomendado para iniciantes."
+  },
+  {
+    "id": "solo-local",
+    "coin": "monero",
+    "name": "Mineração solo (nó próprio)",
+    "kind": "solo",
+    "website": "https://www.getmonero.org/resources/user-guides/",
+    "servers": [
+      { "host": "127.0.0.1", "port": 18081, "tls": false, "description": "RPC do monerod local (modo daemon do XMRig)" }
+    ],
+    "fee_percent": 0.0,
+    "fee_source": "Sem pool",
+    "min_payout": null,
+    "payout_scheme": "Somente quando ESTE computador encontra um bloco inteiro",
+    "api": null,
+    "notes": [
+      "AVANÇADO: um PC comum pode levar anos para encontrar um bloco sozinho. Use apenas se entender o risco.",
+      "Exige o monerod sincronizado e acessível em 127.0.0.1:18081."
+    ],
+    "verified_at": "2026-12-01",
+    "beginner_summary": "Você só recebe se encontrar um bloco inteiro sozinho: improvável para um PC comum."
+  }
+]

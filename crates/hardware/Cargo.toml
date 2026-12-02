@@ -1,0 +1,21 @@
+[package]
+name = "chm-hardware"
+description = "CryptoMiner Hub - hardware detection, sensors and compatibility analysis"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chm-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+sysinfo.workspace = true
+
+[target.'cfg(any(target_arch = "x86_64", target_arch = "x86"))'.dependencies]
+raw-cpuid = "11"
+
+[target.'cfg(windows)'.dependencies]
+wmi = { version = "0.18", default-features = false }
+winreg = "0.55"
+windows-sys = { version = "0.61", features = ["Win32_System_Power", "Win32_Foundation"] }

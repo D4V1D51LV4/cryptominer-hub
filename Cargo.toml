@@ -1,0 +1,51 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/core",
+  "crates/hardware",
+  "crates/storage",
+  "crates/security",
+  "crates/profitability",
+  "crates/mining",
+  "crates/communication",
+  "crates/telemetry",
+  "apps/desktop/src-tauri",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+chm-core = { path = "crates/core" }
+chm-hardware = { path = "crates/hardware" }
+chm-storage = { path = "crates/storage" }
+chm-telemetry = { path = "crates/telemetry" }
+chm-mining = { path = "crates/mining" }
+chm-profitability = { path = "crates/profitability" }
+chm-security = { path = "crates/security" }
+chm-communication = { path = "crates/communication" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+tracing = "0.1"
+sha2 = "0.10"
+hex = "0.4"
+rand = "0.8"
+base64 = "0.22"
+sysinfo = "0.33"
+rusqlite = { version = "0.32", features = ["bundled"] }
+tempfile = "3"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+opt-level = "s"
+

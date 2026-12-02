@@ -1,0 +1,2 @@
+﻿Os pacotes Linux (AppImage e DEB) não podem ser gerados no Windows.
+Gere com: bash scripts/build-linux.sh (em Ubuntu 22.04+/24.04) ou pelo workflow .github/workflows/build.yml.

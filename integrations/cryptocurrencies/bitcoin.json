@@ -1,0 +1,33 @@
+{
+  "id": "bitcoin",
+  "name": "Bitcoin",
+  "symbol": "BTC",
+  "network": "Bitcoin mainnet",
+  "algorithm": "sha256d",
+  "consensus": "pow",
+  "hashrate_unit": "TH/s",
+  "block_time_seconds": 600,
+  "atomic_decimals": 8,
+  "status": "monitor-only",
+  "devices": ["asic"],
+  "consumer_hardware_competitive": false,
+  "miners": [],
+  "pools": [],
+  "address_format": "bitcoin",
+  "requirements": {
+    "ram_mb_fast": null,
+    "ram_mb_light": null,
+    "cpu_arch": [],
+    "cpu_features_recommended": [],
+    "notes": [
+      "Mineração de Bitcoin em CPU ou GPU comum não é competitiva: a rede é dominada por equipamentos ASIC.",
+      "Previsto para o futuro: monitoramento e gerenciamento de equipamentos ASIC compatíveis."
+    ]
+  },
+  "reward_info": "Recompensa por bloco definida pelo protocolo (halving a cada 210.000 blocos).",
+  "network_data_sources": [],
+  "price_sources": [],
+  "docs": [{ "title": "Bitcoin - site", "url": "https://bitcoin.org/" }],
+  "configuration": "Não minerável neste aplicativo em hardware comum.",
+  "coingecko_id": "bitcoin"
+}

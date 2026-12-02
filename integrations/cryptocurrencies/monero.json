@@ -1,0 +1,46 @@
+{
+  "id": "monero",
+  "name": "Monero",
+  "symbol": "XMR",
+  "network": "Monero mainnet",
+  "algorithm": "rx/0",
+  "consensus": "pow",
+  "hashrate_unit": "H/s",
+  "block_time_seconds": 120,
+  "atomic_decimals": 12,
+  "status": "enabled",
+  "devices": ["cpu"],
+  "consumer_hardware_competitive": true,
+  "miners": ["xmrig"],
+  "pools": ["supportxmr", "moneroocean", "hashvault", "p2pool-local", "solo-local"],
+  "address_format": "monero",
+  "requirements": {
+    "ram_mb_fast": 2400,
+    "ram_mb_light": 512,
+    "cpu_arch": ["x86_64", "aarch64"],
+    "cpu_features_recommended": ["aes"],
+    "notes": [
+      "RandomX foi projetado para CPUs comuns; GPUs são pouco eficientes neste algoritmo.",
+      "O modo rápido usa cerca de 2 GB de RAM (dataset) + 256 MB por instância; com pouca RAM o XMRig usa o modo leve, bem mais lento.",
+      "Sem a instrução AES o desempenho cai bastante.",
+      "Páginas grandes (huge pages) aumentam o desempenho; no Windows exigem permissão administrativa (opcional)."
+    ]
+  },
+  "reward_info": "Emissão de cauda: 0,6 XMR por bloco (aprox. a cada 2 minutos) + taxas das transações. O valor atual é lido da API de rede.",
+  "network_data_sources": [
+    { "title": "SupportXMR - estatísticas da rede", "url": "https://supportxmr.com/api/network/stats" },
+    { "title": "MoneroOcean - estatísticas da rede", "url": "https://api.moneroocean.stream/network/stats" }
+  ],
+  "price_sources": [
+    { "title": "CoinGecko", "url": "https://api.coingecko.com/api/v3/simple/price?ids=monero&vs_currencies=brl,usd,eur&include_last_updated_at=true" },
+    { "title": "Kraken (USD/EUR)", "url": "https://api.kraken.com/0/public/Ticker?pair=XMRUSD,XMREUR" }
+  ],
+  "docs": [
+    { "title": "Monero - site oficial", "url": "https://www.getmonero.org/" },
+    { "title": "Monero - como minerar", "url": "https://www.getmonero.org/get-started/mining/" },
+    { "title": "XMRig - documentação", "url": "https://xmrig.com/docs/miner" },
+    { "title": "Carteiras oficiais Monero", "url": "https://www.getmonero.org/downloads/" }
+  ],
+  "configuration": "XMRig com algoritmo rx/0, stratum TCP ou TLS, usuário = endereço público, senha = nome do equipamento.",
+  "coingecko_id": "monero"
+}

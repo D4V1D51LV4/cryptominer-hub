@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CryptoMiner Hub Mobile</string>
+    <string name="channel_alerts">Alertas de mineração</string>
+    <string name="channel_alerts_desc">Início, parada, erros, superaquecimento e conexão</string>
+</resources>

@@ -1,0 +1,29 @@
+{
+  "id": "xmrig",
+  "name": "XMRig",
+  "website": "https://xmrig.com/",
+  "github_owner": "xmrig",
+  "github_repo": "xmrig",
+  "license": "GPL-3.0",
+  "algorithms": ["rx/0"],
+  "devices": ["cpu"],
+  "dev_fee_percent": 1.0,
+  "dev_fee_note": "Os binários oficiais do XMRig doam 1% do tempo de mineração aos desenvolvedores (donate-level mínimo = 1). Isso é descontado nas estimativas.",
+  "assets": [
+    { "os": "windows", "arch": "x86_64", "file_template": "xmrig-{version}-windows-x64.zip", "archive": "zip", "executable_in_archive": "xmrig-{version}/xmrig.exe" },
+    { "os": "windows", "arch": "aarch64", "file_template": "xmrig-{version}-windows-arm64.zip", "archive": "zip", "executable_in_archive": "xmrig-{version}/xmrig.exe" },
+    { "os": "linux", "arch": "x86_64", "file_template": "xmrig-{version}-linux-static-x64.tar.gz", "archive": "tar.gz", "executable_in_archive": "xmrig-{version}/xmrig" },
+    { "os": "macos", "arch": "aarch64", "file_template": "xmrig-{version}-macos-arm64.tar.gz", "archive": "tar.gz", "executable_in_archive": "xmrig-{version}/xmrig" },
+    { "os": "macos", "arch": "x86_64", "file_template": "xmrig-{version}-macos-x64.tar.gz", "archive": "tar.gz", "executable_in_archive": "xmrig-{version}/xmrig" }
+  ],
+  "pinned": {
+    "version": "6.27.0",
+    "sha256": {
+      "xmrig-6.27.0-windows-x64.zip": "9511d0a00da3e7474e81bd7fb12ad58a8c95853cbd51fdc198fd2a05b6b74f34",
+      "xmrig-6.27.0-windows-arm64.zip": "6eca8ec53e0fb1df591ab7c84b4ec6f34ffaad6d4115b40f04c3adf132b9cd54",
+      "xmrig-6.27.0-linux-static-x64.tar.gz": "1357440946eff0ee02042473c2da96b0543f88ba4e45d9abde62ec7eb428ccdb",
+      "xmrig-6.27.0-macos-arm64.tar.gz": "6afd4500344fbf1c69040223ebd084a2c35f72e4a9ce62a640bb8a56d07b8425",
+      "xmrig-6.27.0-macos-x64.tar.gz": "fc1bc58d9dbf45132e074c4be5d6ed6ddc4e2db640fa3641778961b3c660cfe7"
+    }
+  }
+}

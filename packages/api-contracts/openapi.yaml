@@ -1,0 +1,170 @@
+openapi: 3.1.0
+info:
+  title: CryptoMiner Hub — API local (desktop ↔ celular)
+  version: "1"
+  description: |
+    Serviço HTTPS/WSS embutido no CryptoMiner Hub Desktop. **Desligado por padrão**; só escuta
+    na rede local quando o usuário ativa "Conectar smartphone". Nunca abre portas no roteador.
+
+    **Confiança:** certificado autoassinado; o cliente fixa a impressão digital SHA-256 (DER)
+    recebida no QR Code (certificate pinning).
+
+    **Pareamento:** `POST /api/devices/pair` com o código de uso único do QR Code (expira em 5 min,
+    máx. 5 tentativas) + confirmação do usuário na tela do computador.
+
+    **Autenticação:** o aparelho troca `device_id` + `device_token` por um `access_token` de 1 hora
+    (`POST /api/auth/session`) e o envia em `Authorization: Bearer`. Revogação tem efeito imediato.
+    10 falhas de autenticação por IP em 10 minutos resultam em HTTP 429.
+servers:
+  - url: https://{host}:{port}
+    variables:
+      host: { default: 192.168.0.10 }
+      port: { default: "47831" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+  schemas:
+    Error:
+      type: object
+      properties: { error: { type: string } }
+    QrPayload:
+      description: Conteúdo JSON do QR Code exibido no computador.
+      type: object
+      required: [v, app, name, hosts, port, fp, code]
+      properties:
+        v: { type: integer, const: 1 }
+        app: { type: string, const: cryptominer-hub }
+        name: { type: string }
+        hosts: { type: array, items: { type: string } }
+        port: { type: integer }
+        fp: { type: string, description: SHA-256 hex do certificado }
+        code: { type: string, description: código de pareamento de uso único }
+        short: { type: string, description: código de 6 dígitos para conferência visual }
+    MiningSnapshot:
+      type: object
+      description: Estado completo. `estimate` é PROJEÇÃO do aplicativo, nunca pagamento.
+      properties:
+        state: { type: string, enum: [stopped, starting, connecting, mining, paused, error, disconnected] }
+        state_label: { type: string }
+        pause_reasons: { type: array, items: { type: string, enum: [user, remote, thermal, battery] } }
+        last_error: { type: [string, "null"] }
+        run:
+          type: [object, "null"]
+          properties:
+            miner_name: { type: string }
+            version: { type: string }
+            pid: { type: integer }
+            coin: { type: string }
+            symbol: { type: string }
+            algorithm: { type: string }
+            pool_name: { type: string }
+            pool_url: { type: string }
+            worker: { type: string }
+            wallet_masked: { type: string }
+            profile: { type: string }
+        stats:
+          type: [object, "null"]
+          properties:
+            hashrate_10s: { type: [number, "null"] }
+            hashrate_60s: { type: [number, "null"] }
+            hashrate_15m: { type: [number, "null"] }
+            hashrate_session_avg: { type: [number, "null"] }
+            hashrate_max: { type: [number, "null"] }
+            shares_accepted: { type: integer }
+            shares_rejected: { type: integer }
+            reject_rate_percent: { type: [number, "null"] }
+            miner_uptime_s: { type: integer }
+            pool_uptime_s: { type: integer }
+        system: { type: [object, "null"] }
+        thermal: { type: object }
+        estimate: { type: object }
+        computer_name: { type: string }
+        updated_at: { type: string, format: date-time }
+security: [{ bearer: [] }]
+paths:
+  /api/health:
+    get:
+      security: []
+      summary: Identificação do serviço (sem dados sensíveis)
+      responses: { "200": { description: OK } }
+  /api/devices/pair:
+    post:
+      security: []
+      summary: Pareia um aparelho (aguarda confirmação no computador por até 120 s)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, device_name]
+              properties: { code: { type: string }, device_name: { type: string }, device_model: { type: string } }
+      responses:
+        "200":
+          description: Pareado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { device_id: { type: string }, device_token: { type: string }, desktop_name: { type: string }, fingerprint: { type: string } }
+        "401": { description: Código inválido, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Recusado ou não confirmado no computador }
+        "409": { description: Outro pareamento aguardando confirmação }
+        "410": { description: Sem pareamento ativo ou código expirado/usado }
+        "429": { description: Muitas tentativas }
+  /api/auth/session:
+    post:
+      security: []
+      summary: Obtém token de sessão (1 h)
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, required: [device_id, device_token], properties: { device_id: { type: string }, device_token: { type: string } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { access_token: { type: string }, expires_in: { type: integer } } } } } }
+        "401": { description: Aparelho desconhecido ou revogado }
+  /api/status:
+    get: { summary: Estado atual, responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/MiningSnapshot" } } } } } }
+  /api/hardware:
+    get: { summary: Relatório de hardware detectado, responses: { "200": { description: OK } } }
+  /api/mining/statistics:
+    get: { summary: Estatísticas do minerador, sistema e proteção térmica, responses: { "200": { description: OK } } }
+  /api/mining/history:
+    get:
+      summary: Histórico (agregados por hora/dia, sessões, pagamentos, eventos)
+      parameters: [{ name: days, in: query, schema: { type: integer, minimum: 1, maximum: 90, default: 7 } }]
+      responses: { "200": { description: OK } }
+  /api/wallets:
+    get: { summary: Carteiras (endereços mascarados), responses: { "200": { description: OK } } }
+  /api/pools:
+    get: { summary: Pools do catálogo, responses: { "200": { description: OK } } }
+  /api/settings:
+    get: { summary: Configurações relevantes (somente leitura), responses: { "200": { description: OK } } }
+  /api/devices:
+    get: { summary: Aparelhos pareados, responses: { "200": { description: OK } } }
+  /api/devices/{id}:
+    delete:
+      summary: Desfaz o pareamento DESTE aparelho (outros só pelo computador)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: Revogado }, "403": { description: Tentativa de revogar outro aparelho } }
+  /api/mining/start:
+    post: { summary: Inicia com a última configuração feita no computador, responses: { "200": { description: Snapshot atualizado }, "409": { description: Não foi possível (mensagem explica) } } }
+  /api/mining/pause:
+    post: { summary: Pausa (motivo "remote"), responses: { "200": { description: OK }, "409": { description: Erro } } }
+  /api/mining/resume:
+    post: { summary: Retoma (pausas de segurança continuam valendo), responses: { "200": { description: OK }, "409": { description: Erro } } }
+  /api/mining/stop:
+    post: { summary: Encerra (não reinicia automaticamente), responses: { "200": { description: OK }, "409": { description: Erro } } }
+  /api/mining/restart:
+    post: { summary: Reinicia o processo minerador, responses: { "200": { description: OK }, "409": { description: Erro } } }
+  /api/mining/profile:
+    post:
+      summary: Troca o perfil (economico, equilibrado, desempenho)
+      requestBody: { content: { application/json: { schema: { type: object, properties: { profile: { type: string } } } } } }
+      responses: { "200": { description: OK }, "409": { description: Perfil inválido } }
+  /api/ws:
+    get:
+      summary: WebSocket de atualizações
+      description: |
+        Mensagens JSON: `{"type":"status"|"snapshot","data":MiningSnapshot}` e
+        `{"type":"event","data":{"kind","level","message","ts"}}`. A conexão é encerrada se o aparelho for revogado.
+      responses: { "101": { description: Upgrade para WebSocket } }
