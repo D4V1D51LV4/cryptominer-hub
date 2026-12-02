@@ -1,18 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1b2433"/>
-      <stop offset="1" stop-color="#0d1219"/>
-    </linearGradient>
-    <linearGradient id="ac" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="0" stop-color="#2563eb"/>
+      <stop offset="0.55" stop-color="#0ea5a4"/>
       <stop offset="1" stop-color="#22c55e"/>
     </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
   </defs>
-  <rect x="32" y="32" width="960" height="960" rx="220" fill="url(#bg)"/>
-  <!-- hexágono (bloco) -->
-  <path d="M512 196 L786 354 L786 670 L512 828 L238 670 L238 354 Z" fill="none" stroke="url(#ac)" stroke-width="56" stroke-linejoin="round"/>
-  <!-- chip central -->
-  <rect x="402" y="402" width="220" height="220" rx="36" fill="url(#ac)"/>
-  <path d="M512 196 V402 M512 622 V828 M238 354 L402 452 M786 354 L622 452 M238 670 L402 572 M786 670 L622 572" stroke="url(#ac)" stroke-width="28" stroke-linecap="round" opacity="0.75"/>
+  <!-- fundo -->
+  <rect x="48" y="48" width="928" height="928" rx="210" fill="url(#bg)"/>
+  <rect x="48" y="48" width="928" height="928" rx="210" fill="url(#shine)"/>
+  <!-- bloco (cubo isométrico) em branco, traço grosso para ler bem em 16-32 px -->
+  <g fill="none" stroke="#ffffff" stroke-width="64" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M512 214 L770 362 L770 662 L512 810 L254 662 L254 362 Z"/>
+    <path d="M254 362 L512 510 L770 362"/>
+    <path d="M512 510 L512 810"/>
+  </g>
+  <!-- face superior preenchida para dar volume -->
+  <path d="M512 214 L770 362 L512 510 L254 362 Z" fill="#ffffff" fill-opacity="0.28"/>
 </svg>
