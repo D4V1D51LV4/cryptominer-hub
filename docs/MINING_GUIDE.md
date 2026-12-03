@@ -20,7 +20,8 @@
 - **Bateria:** pausa quando o notebook está só na bateria (padrão), retoma na tomada.
 - **Temperatura:** pausa no limite do usuário ou na temperatura crítica informada pelo sensor − margem (15 °C); retoma 10 °C abaixo.
   Não há limite universal inventado. Sem sensor legível, a interface informa que a proteção não pode agir.
-  Fontes: Linux `hwmon` (via sysinfo); Windows LibreHardwareMonitor/OpenHardwareMonitor (WMI) ou zona térmica ACPI (aproximação, exige admin).
+  Fontes: Linux `hwmon` (via sysinfo); Windows: servidor web local do LibreHardwareMonitor (`127.0.0.1:8085/data.json`, versões 0.9.x — temperatura "CPU Package" e TjMax = temperatura do núcleo + "Distance to TjMax"), WMI de versões antigas do LibreHardwareMonitor/OpenHardwareMonitor, ou zona térmica ACPI (aproximação, exige admin).
+  Validado neste notebook: 82–83 °C minerando, TjMax 100 °C → pausa automática em 85 °C, retomada em 75 °C.
 - **Falhas:** reinício automático com espera crescente, no máximo N vezes; nunca após parada pelo usuário.
 - **Integridade:** SHA-256 do executável conferido a cada início.
 - **Suspensão:** retomada do sistema é detectada e registrada; o XMRig reconecta à pool sozinho.

@@ -6,6 +6,7 @@
 pub mod compat;
 pub mod cpu;
 pub mod gpu;
+pub mod lhm;
 pub mod power;
 pub mod sensors;
 #[cfg(windows)]
@@ -97,7 +98,7 @@ pub fn detect() -> HardwareReport {
             "Não foi possível ler a temperatura da CPU neste computador. A proteção térmica automática não poderá agir; prefira o perfil Econômico ou Equilibrado e acompanhe o computador.".into(),
         );
         #[cfg(windows)]
-        warnings.push("No Windows, a leitura de temperatura depende de sensores expostos pelo sistema. Programas como o LibreHardwareMonitor (com o servidor WMI ativo) permitem que o aplicativo leia a temperatura.".into());
+        warnings.push("No Windows, a leitura de temperatura depende de sensores expostos pelo sistema. O LibreHardwareMonitor resolve: execute-o como administrador e ative Options > Remote Web Server > Run (porta 8085). Veja Ajuda > temperatura.".into());
     }
     if power.on_battery == Some(true) {
         warnings.push("O notebook está funcionando na bateria. Por padrão a mineração não inicia na bateria.".into());

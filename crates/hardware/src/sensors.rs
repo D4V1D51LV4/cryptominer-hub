@@ -28,6 +28,11 @@ pub struct LiveSample {
 pub fn read_cpu_temperature() -> TempReading {
     #[cfg(windows)]
     {
+        // 1) LibreHardwareMonitor com o servidor web local ativado (versões 0.9.x)
+        if let Some(c) = crate::lhm::cpu_temperature(crate::lhm::DEFAULT_PORT) {
+            return TempReading { celsius: Some(c.celsius), source: Some(c.sensor), critical_celsius: c.tjmax };
+        }
+        // 2) WMI (LibreHardwareMonitor/OpenHardwareMonitor antigos, zona térmica ACPI)
         match crate::win::cpu_temperature() {
             Some((c, src, crit)) => TempReading { celsius: Some(c), source: Some(src), critical_celsius: crit },
             None => TempReading::default(),

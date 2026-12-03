@@ -145,6 +145,58 @@ async fn user_stop_never_restarts() {
     assert!(!m.is_running().await);
 }
 
+/// Cópia do minerador simulado que o teste pode apagar (simula o antivírus removendo o arquivo).
+fn deletable_miner(dir: &std::path::Path) -> InstalledMiner {
+    let mut m = fake_miner();
+    let copy = dir.join("xmrig-teste.exe");
+    std::fs::copy(&m.executable, &copy).unwrap();
+    m.executable = copy;
+    m
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn missing_executable_explains_antivirus() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = Arc::new(Db::open_in_memory().unwrap());
+    let m = MinerManager::new(db, false, guards());
+    let mut r = req(dir.path(), None);
+    r.miner = deletable_miner(dir.path());
+    std::fs::remove_file(&r.miner.executable).unwrap();
+    let e = m.start(r).await.unwrap_err().to_string();
+    assert!(e.contains("antivírus"), "{e}");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn executable_removed_after_crash_stops_cleanly() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = Arc::new(Db::open_in_memory().unwrap());
+    let m = MinerManager::new(db.clone(), false, GuardSettings { max_restarts: 3, ..guards() });
+    let mut ev = m.subscribe_events();
+    let mut r = req(dir.path(), Some("fake-crash-after=2"));
+    r.miner = deletable_miner(dir.path());
+    let exe = r.miner.executable.clone();
+    m.start(r).await.unwrap();
+    // Assim que o processo cair, o "antivírus" apaga o arquivo antes do reinício.
+    let end = std::time::Instant::now() + Duration::from_secs(15);
+    while std::time::Instant::now() < end {
+        if let Ok(Ok(MinerEvent::Crashed { .. })) = tokio::time::timeout(Duration::from_millis(200), ev.recv()).await {
+            break;
+        }
+        if !exe.exists() {
+            break;
+        }
+        let _ = std::fs::remove_file(&exe);
+    }
+    tokio::time::sleep(Duration::from_secs(8)).await;
+    let s = m.snapshot();
+    assert_eq!(s.state, MiningState::Error);
+    assert!(s.last_error.unwrap_or_default().contains("antivírus"));
+    assert!(s.run.is_none(), "não deve mostrar processo antigo");
+    assert!(s.stats.is_none(), "não deve mostrar estatísticas congeladas");
+    assert!(!m.is_running().await);
+    assert!(db.sessions(5).unwrap()[0].ended_at.is_some(), "sessão encerrada");
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn tampered_executable_is_refused() {
     let dir = tempfile::tempdir().unwrap();

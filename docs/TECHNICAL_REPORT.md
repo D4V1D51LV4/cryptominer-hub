@@ -19,7 +19,7 @@ Data: 2026-12-02 · Ambiente de desenvolvimento: Windows 11 Home (26300), Intel 
 | Requisito | Situação | Evidência |
 |---|---|---|
 | Detecção de CPU/GPU/RAM/SO/bateria | Implementado | teste `detects_real_machine` nesta máquina; capturas `hardware.png`, `wizard-2-analise.png` |
-| Temperatura | Implementado com limitação | Windows desta máquina não expõe sensor → exibido "indisponível" e aviso de que a proteção térmica não age |
+| Temperatura | Implementado | Windows sozinho não expõe o sensor (aviso honesto). Com o LibreHardwareMonitor 0.9.6 + servidor web local: leitura real de 82–83 °C (CPU Package) e TjMax 100 °C → pausa automática em 85 °C |
 | Catálogo extensível e compatibilidade | Implementado | 4 testes `catalog::*`, 4 testes `compat::*` |
 | Validação de carteira Monero (Base58 + Keccak + rede) | Implementado | 8 testes, incluindo endereço público real |
 | Pools (5 no catálogo, cadastro manual, teste de conexão) | Implementado | conexão TCP real a SupportXMR/MoneroOcean/HashVault verificada em 2026-12-01 |
@@ -85,8 +85,8 @@ Veja [INSTALLATION.md](INSTALLATION.md#compilação-desenvolvedores).
 | CRYPTOMINER-HUB-ANDROID.aab | 3.68 MB | `c0e1018ca659baf7037e6fa3a4b4a88d0664abcc2659583c41dcfa40f6c71343` |
 | CRYPTOMINER-HUB-ANDROID.apk | 2.8 MB | `7a46c406249ae31b0babf5be38f642fc6bd411a929c525dbfe92be8a94b2beaf` |
 | CRYPTOMINER-HUB-ANDROID-debug.apk | 66.54 MB | `3708084a45f82015f530126566a8e22ef8ab97d612f47f4a39fd5e7f414960f2` |
-| CRYPTOMINER-HUB-WINDOWS-x64.msi | 5.95 MB | `99f129edc932a2400285f1c0ce0bb72c62406987d07d428f0497fa328b70fd1d` |
-| CRYPTOMINER-HUB-WINDOWS-x64-SETUP.exe | 4.44 MB | `c6adfc73483d7f431591696e2c99e14df54dba2c366cbc2360a921019b95ed54` |
+| CRYPTOMINER-HUB-WINDOWS-x64.msi | 5.95 MB | `07a78a95cbfd3643653d476e17206c0c60d58ea1c5f5c3000f5ec7b6a5920b7b` |
+| CRYPTOMINER-HUB-WINDOWS-x64-SETUP.exe | 4.45 MB | `0ac13e20e532f2d3d6b46713f30a9e8b67d54bbf895d0a31fc8f57006cb61855` |
 
 Certificado de assinatura do APK (SHA-256): `4b12d710c0476d0723a2ae4d23d487eff069b98c0be752b5178149a7c29f5e09`
 O hash do ZIP do código-fonte e dos PDFs está em `releases/SHA256SUMS.txt` (não podem constar dentro do próprio relatório).

@@ -51,7 +51,31 @@ export default function Wizard({ onDone }: { onDone: (s: AppSettings) => void })
     return () => void un.then((f) => f());
   }, []);
 
-  const pools = catalog?.pools.filter((p) => p.coin === coinId) ?? [];
+  // Pré-seleções: evita que o iniciante fique "travado" sem perceber que precisa clicar.
+  useEffect(() => {
+    const ok = compat?.filter((c) => c.status === "compatible" || c.status === "limited") ?? [];
+    if (!coinId && ok.length === 1) setCoinId(ok[0].coin_id);
+  }, [compat]);
+  useEffect(() => {
+    if (!coinId) return;
+    if (!walletId) {
+      const own = wallets.filter((w) => w.coin === coinId);
+      if (own.length === 1) setWalletId(own[0].id);
+    }
+    if (!poolId) {
+      const rec = sortedPools(coinId).find((p) => p.kind === "pool");
+      if (rec) setPoolId(rec.id);
+    }
+  }, [coinId, wallets, catalog]);
+
+  // Ordem de recomendação definida no catálogo da moeda (ex.: SupportXMR primeiro);
+  // pools cadastradas pelo usuário vêm depois.
+  function sortedPools(cid: string | null) {
+    const order = catalog?.coins.find((c) => c.id === cid)?.pools ?? [];
+    const rank = (id: string) => (order.indexOf(id) === -1 ? 999 : order.indexOf(id));
+    return (catalog?.pools.filter((p) => p.coin === cid) ?? []).slice().sort((a, b) => rank(a.id) - rank(b.id));
+  }
+  const pools = sortedPools(coinId);
   const pool = pools.find((p) => p.id === poolId) ?? null;
   const wallet = wallets.find((w) => w.id === walletId) ?? null;
   const est = useEstimate(bench, pool?.fee_percent ?? null, settings.energy.currency, watts ? Number(watts) : null, tariff ? Number(tariff) : null);
@@ -66,6 +90,17 @@ export default function Wizard({ onDone }: { onDone: (s: AppSettings) => void })
     true,
     agree && minerReady,
     false,
+  ][step];
+  const blockedHint = [
+    "",
+    "Aguarde a análise do computador terminar.",
+    "Clique na moeda que deseja minerar para selecioná-la.",
+    "Escolha uma carteira cadastrada ou cadastre a sua e clique em \"Salvar carteira\".",
+    "Clique em uma pool para selecioná-la.",
+    "",
+    "",
+    !minerReady ? "Instale o minerador oficial na etapa anterior (Simulação financeira)." : "Marque a caixa de confirmação para continuar.",
+    "",
   ][step];
 
   async function persist(): Promise<AppSettings> {
@@ -131,10 +166,16 @@ export default function Wizard({ onDone }: { onDone: (s: AppSettings) => void })
 
         {step === 2 && (
           <div className="stack">
-            <p className="muted">Mostramos apenas moedas compatíveis com este computador.</p>
+            <p className="muted">Mostramos apenas moedas compatíveis com este computador. Clique na moeda para selecioná-la.</p>
             {compat?.filter((c) => c.status === "compatible" || c.status === "limited").map((c) => (
               <button key={c.coin_id} className={`choice ${coinId === c.coin_id ? "selected" : ""}`} onClick={() => { setCoinId(c.coin_id); setPoolId(null); }}>
-                <div className="row between"><b>{c.coin_name} ({c.symbol})</b><span className={`tag ${c.status === "compatible" ? "reg" : "est"}`}>{c.status === "compatible" ? "compatível" : "compatível com limitações"}</span></div>
+                <div className="row between">
+                  <b>{coinId === c.coin_id ? "✓ " : ""}{c.coin_name} ({c.symbol})</b>
+                  <span className="row">
+                    {coinId === c.coin_id && <span className="tag blue">selecionada</span>}
+                    <span className={`tag ${c.status === "compatible" ? "reg" : "est"}`}>{c.status === "compatible" ? "compatível" : "compatível com limitações"}</span>
+                  </span>
+                </div>
                 <div className="small" style={{ marginTop: 6 }}>Algoritmo {c.algorithm} · {c.device} · {c.reasons.join(" ")}</div>
                 {c.warnings.map((w) => <div key={w} className="small warn-text">• {w}</div>)}
               </button>
@@ -174,7 +215,7 @@ export default function Wizard({ onDone }: { onDone: (s: AppSettings) => void })
 
         {step === 4 && (
           <div className="stack">
-            <Alert kind="info">Pools são serviços de terceiros: as regras, taxas e disponibilidade podem mudar. Confira sempre no site da pool.</Alert>
+            <Alert kind="info">Clique em uma pool para selecioná-la. Recomendada para começar: <b>SupportXMR</b> (já vem selecionada). Pools são serviços de terceiros: as regras, taxas e disponibilidade podem mudar.</Alert>
             {pools.filter((p) => p.kind === "pool").map((p) => (
               <PoolCard key={p.id} pool={p} selected={poolId === p.id} onSelect={() => { setPoolId(p.id); setServer(0); }} serverIndex={poolId === p.id ? server : 0} onServer={setServer} />
             ))}
@@ -268,7 +309,10 @@ export default function Wizard({ onDone }: { onDone: (s: AppSettings) => void })
 
         <div className="row between" style={{ marginTop: 18 }}>
           <button className="btn" disabled={step === 0} onClick={() => { setError(null); setStep(step - 1); }}>{t("btn.back")}</button>
-          {step < 8 && <button className="btn primary" disabled={!canNext} onClick={() => { setError(null); setStep(step + 1); }}>{t("btn.next")}</button>}
+          <div className="row">
+            {!canNext && blockedHint && <span className="small warn-text">{blockedHint}</span>}
+            {step < 8 && <button className="btn primary" disabled={!canNext} onClick={() => { setError(null); setStep(step + 1); }}>{t("btn.next")}</button>}
+          </div>
         </div>
       </div>
     </div>

@@ -55,7 +55,7 @@ export default function Dashboard() {
   const [rewardsErr, setRewardsErr] = useState<string | null>(null);
 
   useEffect(() => {
-    api.history(1).then((h) => setSeries(h.recent.slice(-200).map((x) => ({ t: x.ts.slice(11, 19), h: x.hashrate, cpu: x.cpu_usage }))));
+    api.history(1).then((h) => setSeries(h.recent.slice(-200).map((x) => ({ t: new Date(x.ts).toLocaleTimeString("pt-BR"), h: x.hashrate, cpu: x.cpu_usage }))));
   }, []);
   useEffect(() => {
     if (!s || s.updated_at === last.current || s.state !== "mining") return;

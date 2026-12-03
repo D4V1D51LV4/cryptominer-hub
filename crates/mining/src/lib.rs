@@ -38,6 +38,11 @@ O CryptoMiner Hub não desativa nem contorna o antivírus. Se você confia no XM
 você mesmo pode permitir em: Segurança do Windows > Proteção contra vírus e ameaças > Histórico de proteção > item bloqueado > Ações > Permitir no dispositivo. \
 Depois, tente instalar novamente.";
 
+/// O executável sumiu durante/depois da execução (tipicamente removido pelo antivírus).
+pub const ANTIVIRUS_REMOVED_MSG: &str = "O minerador foi encerrado e o arquivo xmrig.exe foi apagado, quase certamente pelo antivírus (o Windows Defender às vezes detecta o XMRig com outro nome, como 'Trojan:Win64/HashvaultMiner.A', mesmo depois de você liberar uma vez). \
+A mineração parou e o aplicativo não tentará reiniciar. O CryptoMiner Hub não desativa nem contorna o antivírus. Se você confia no XMRig oficial: Segurança do Windows > Proteção contra vírus e ameaças > Histórico de proteção > item mais recente do XMRig > Ações > Permitir no dispositivo. \
+Depois, vá em Mineração > Mineradores instalados e instale o minerador novamente.";
+
 impl MiningError {
     pub fn is_antivirus_block(e: &std::io::Error) -> bool {
         // ERROR_VIRUS_INFECTED (225) e ERROR_VIRUS_DELETED (226) no Windows.

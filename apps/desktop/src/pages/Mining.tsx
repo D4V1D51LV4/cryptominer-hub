@@ -61,7 +61,9 @@ export default function MiningPage() {
   const [benchMsg, setBenchMsg] = useState<string | null>(null);
   const [bench, setBench] = useState<number | null>(null);
   const { busy, error, run } = useAction();
-  const pools = catalog?.pools.filter((p) => p.coin === "monero") ?? [];
+  const order = catalog?.coins.find((c) => c.id === "monero")?.pools ?? [];
+  const rank = (id: string) => (order.indexOf(id) === -1 ? 999 : order.indexOf(id));
+  const pools = (catalog?.pools.filter((p) => p.coin === "monero") ?? []).slice().sort((a, b) => rank(a.id) - rank(b.id));
   const running = !!s?.run;
 
   useEffect(() => {

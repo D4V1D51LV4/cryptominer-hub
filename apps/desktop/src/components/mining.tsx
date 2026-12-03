@@ -76,7 +76,7 @@ export function PoolCard(props: { pool: Pool; selected?: boolean; onSelect?: () 
   return (
     <div className={`choice ${props.selected ? "selected" : ""}`} onClick={props.onSelect}>
       <div className="row between">
-        <div style={{ fontWeight: 600 }}>{p.name} {p.custom && <span className="tag muted">sua</span>} {p.kind !== "pool" && <span className="tag red">avançado</span>}</div>
+        <div style={{ fontWeight: 600 }}>{props.selected ? "✓ " : ""}{p.name} {props.selected && <span className="tag blue">selecionada</span>} {p.custom && <span className="tag muted">sua</span>} {p.kind !== "pool" && <span className="tag red">avançado</span>}</div>
         <div className="small muted">Taxa: {p.fee_percent === null ? "consulte o site" : `${p.fee_percent}%`} · Pagamento mín.: {p.min_payout ?? "consulte"} {p.min_payout !== null ? "XMR" : ""}</div>
       </div>
       <div className="small" style={{ margin: "6px 0" }}>{p.beginner_summary}</div>

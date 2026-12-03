@@ -389,6 +389,9 @@ impl MinerManager {
 
     fn spawn_locked(&self, inner: &mut Inner, req: StartRequest, new_session: bool) -> MResult<()> {
         // Integridade do executável conferida antes de CADA execução.
+        if !req.miner.executable.exists() {
+            return err(crate::ANTIVIRUS_REMOVED_MSG);
+        }
         let h = chm_security::sha256_file(&req.miner.executable).map_err(|e| crate::MiningError::Msg(e.to_string()))?;
         if h != req.miner.executable_sha256 {
             return err("O executável do minerador foi alterado depois da instalação. Por segurança ele não será executado; reinstale-o na tela Mineradores.");
@@ -611,8 +614,14 @@ impl MinerManager {
                     inner.restart_at = None;
                     push_log(&self.logs, format!("[CryptoMiner Hub] Reiniciando automaticamente (tentativa {}).", inner.restarts));
                     if let Err(e) = self.spawn_locked(&mut inner, req, false) {
+                        // Reinício impossível: encerra a sessão e libera um novo início manual.
                         inner.state = MiningState::Error;
                         inner.last_error = Some(e.to_string());
+                        self.emit_locked(&inner, MinerEvent::Error { message: e.to_string() });
+                        self.finish_session(&mut inner, "reinício automático falhou");
+                        inner.req = None;
+                        inner.run = None;
+                        inner.last_summary = None;
                     }
                 }
             }
@@ -623,18 +632,25 @@ impl MinerManager {
         if let Some(code) = exited {
             inner.proc = None;
             inner.api = None;
+            inner.last_summary = None;
             let tail: Vec<String> = self.logs(8);
-            let can_restart = g.auto_restart && inner.restarts < g.max_restarts;
-            let msg = format!(
-                "O minerador fechou inesperadamente (código {}).{}",
-                code.map(|c| c.to_string()).unwrap_or_else(|| "desconhecido".into()),
-                if can_restart { " Tentando reiniciar." } else { " Verifique o registro do minerador." }
-            );
+            // Se o executável sumiu, quase sempre foi o antivírus: não adianta reiniciar.
+            let exe_gone = inner.req.as_ref().map(|r| !r.miner.executable.exists()).unwrap_or(false);
+            let can_restart = !exe_gone && g.auto_restart && inner.restarts < g.max_restarts;
+            let msg = if exe_gone {
+                crate::ANTIVIRUS_REMOVED_MSG.to_string()
+            } else {
+                format!(
+                    "O minerador fechou inesperadamente (código {}).{}",
+                    code.map(|c| c.to_string()).unwrap_or_else(|| "desconhecido".into()),
+                    if can_restart { " Tentando reiniciar." } else { " Verifique o registro do minerador." }
+                )
+            };
             if let Some(s) = inner.session.as_mut() {
                 s.failures += 1;
             }
             inner.state = MiningState::Error;
-            inner.last_error = Some(format!("{msg}\n{}", tail.join("\n")));
+            inner.last_error = Some(if exe_gone { msg.clone() } else { format!("{msg}\n{}", tail.join("\n")) });
             self.emit_locked(&inner, MinerEvent::Crashed { code, restarting: can_restart, message: msg });
             if can_restart {
                 inner.restarts += 1;
@@ -774,7 +790,8 @@ impl MinerManager {
         }
 
         // 7) publicar snapshot
-        let stats = inner.last_summary.as_ref().map(|s| {
+        // Sem processo em execução não há estatísticas "ao vivo" para mostrar.
+        let stats = inner.last_summary.as_ref().filter(|_| inner.proc.is_some()).map(|s| {
             let total = s.accepted + s.rejected;
             MinerStats {
                 hashrate_10s: s.hashrate_10s,
