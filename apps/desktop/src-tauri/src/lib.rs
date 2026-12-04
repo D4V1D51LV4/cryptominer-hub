@@ -3,6 +3,7 @@
 mod bridge;
 mod commands;
 mod estimate;
+mod portable;
 mod state;
 
 use chm_core::catalog::Catalog;
@@ -18,13 +19,22 @@ use tauri::{Emitter, Manager};
 use tauri_plugin_notification::NotificationExt;
 
 pub fn run() {
+    // No modo portátil, usa o WebView2 embutido no pendrive (precisa ser definido
+    // antes de o Tauri criar a janela).
+    portable::setup_webview2_env();
+
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, None))
         .setup(|app| {
             let handle = app.handle().clone();
-            let data_dir = app.path().app_data_dir()?;
+            // Modo portátil: dados ao lado do executável (no pendrive). Normal: AppData.
+            let portable_layout = portable::detect();
+            let data_dir = match &portable_layout {
+                Some(l) => l.data_dir.clone(),
+                None => app.path().app_data_dir()?,
+            };
             std::fs::create_dir_all(&data_dir)?;
             let db = Arc::new(Db::open(&data_dir.join("cryptominer-hub.db")).map_err(|e| e.to_string())?);
             let _ = db.close_dangling_sessions();
@@ -34,6 +44,11 @@ pub fn run() {
             let mut roots = vec![];
             if let Ok(res) = app.path().resource_dir() {
                 roots.push(res.join("integrations"));
+            }
+            // No pendrive, o catálogo fica ao lado do executável.
+            if let Some(l) = &portable_layout {
+                roots.push(l.exe_dir.join("integrations"));
+                roots.push(l.data_dir.join("integrations"));
             }
             // Em desenvolvimento, usa o catálogo do repositório.
             roots.push(std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../integrations"));
@@ -84,6 +99,11 @@ pub fn run() {
                         let _ = st.db.add_event("warning", "remote", &format!("Acesso pelo celular não pôde ser ativado: {e}"), None);
                     }
                 });
+            }
+
+            // Modo portátil: configuração pré-definida e início automático opcional.
+            if let Some(layout) = portable_layout {
+                setup_portable(state.clone(), layout);
             }
             Ok(())
         })
@@ -148,6 +168,85 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("erro ao executar o CryptoMiner Hub");
+}
+
+/// Configuração automática no modo portátil: registra a carteira do `config.json`,
+/// grava a configuração ativa, vigia a remoção do pendrive e (se pedido) começa a minerar.
+fn setup_portable(state: Arc<AppState>, layout: portable::Layout) {
+    let _ = state.db.kv_set("portable", ""); // limpa estado anterior; só marca em caso de sucesso
+    let Some(cfg) = portable::load_config(&layout.data_dir) else {
+        let _ = state.db.add_event("warning", "portable", "Modo portátil sem config.json válido (carteira ausente).", None);
+        return;
+    };
+    let cat = state.full_catalog();
+    let Some(coin) = cat.coin(&cfg.coin_id) else {
+        let _ = state.db.add_event("error", "portable", &format!("Moeda '{}' desconhecida no config.json.", cfg.coin_id), None);
+        return;
+    };
+    let chk = chm_core::wallet::check_address(&coin.address_format, &cfg.wallet_address);
+    if !chk.valid {
+        let _ = state.db.add_event("error", "portable", &format!("Carteira do pendrive inválida: {}", chk.message), None);
+        return;
+    }
+    let wallet_id = match state.db.wallets().unwrap_or_default().into_iter().find(|w| w.coin == cfg.coin_id && w.address == cfg.wallet_address.trim()) {
+        Some(w) => w.id,
+        None => match state.db.add_wallet(cfg.wallet_name.as_deref().unwrap_or("Carteira do pendrive"), &cfg.coin_id, chk.network.as_deref().unwrap_or("mainnet"), cfg.wallet_address.trim()) {
+            Ok(w) => w.id,
+            Err(err) => {
+                let _ = state.db.add_event("error", "portable", &format!("Não foi possível registrar a carteira: {err}"), None);
+                return;
+            }
+        },
+    };
+    let worker = cfg.worker.clone().filter(|w| chm_core::validate::worker_name(w).is_ok()).unwrap_or_else(|| "pendrive".into());
+    {
+        let mut s = state.settings();
+        s.first_run_done = true;
+        s.active_wallet_id = Some(wallet_id);
+        s.active_pool_id = Some(cfg.pool_id.clone());
+        s.active_server_index = cfg.server_index;
+        s.profile = cfg.profile;
+        s.worker_name = worker.clone();
+        let _ = state.db.save_settings(&s);
+    }
+    let params = commands::StartParams {
+        coin_id: cfg.coin_id.clone(),
+        wallet_id,
+        pool_id: cfg.pool_id.clone(),
+        server_index: cfg.server_index,
+        profile: cfg.profile,
+        worker: Some(worker),
+    };
+    let _ = state.db.kv_set("last_start", &serde_json::to_string(&params).unwrap_or_default());
+
+    let banner = json!({ "wallet": chm_mining::manager::mask_wallet(&cfg.wallet_address), "pool_id": cfg.pool_id, "auto_start": cfg.auto_start });
+    let _ = state.db.kv_set("portable", &banner.to_string());
+    let _ = state.app.emit("portable-mode", &banner);
+    let _ = state.db.add_event("info", "portable", "Aplicativo em modo portátil (pendrive).", None);
+
+    // Encerra a mineração quando o pendrive é removido.
+    {
+        let st = state.clone();
+        portable::watch_removal(layout.exe_dir.clone(), move || {
+            let st = st.clone();
+            tauri::async_runtime::block_on(async move { st.manager.shutdown().await });
+        });
+    }
+
+    // Início automático (sempre com a janela visível).
+    if cfg.auto_start {
+        let st = state.clone();
+        tauri::async_runtime::spawn(async move {
+            tokio::time::sleep(Duration::from_millis(1500)).await;
+            if st.installer.active("xmrig").is_none() {
+                let _ = st.db.add_event("warning", "portable", "Minerador não encontrado no pendrive. Abra Mineração e clique em Instalar.", None);
+                return;
+            }
+            if let Err(err) = commands::start_with(&st, params).await {
+                let _ = st.db.add_event("error", "portable", &format!("Início automático da mineração falhou: {err}"), None);
+            }
+        });
+    }
 }
 
 /// Repassa snapshots/eventos para a interface, notificações e o celular.

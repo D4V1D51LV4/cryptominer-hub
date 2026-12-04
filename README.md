@@ -54,7 +54,7 @@ Veja [docs/INSTALLATION.md](docs/INSTALLATION.md) (seção "Compilação") e os 
 
 - [Manual do usuário](docs/USER_GUIDE.md) · [Instalação](docs/INSTALLATION.md) · [Guia de mineração](docs/MINING_GUIDE.md)
 - [Celular](docs/ANDROID_GUIDE.md) · [Segurança](docs/SECURITY_GUIDE.md) · [API](docs/API.md)
-- [Problemas comuns](docs/TROUBLESHOOTING.md) · [Perguntas frequentes](docs/FAQ.md) · [Dependências](docs/DEPENDENCIES.md)
+- [Versão portátil (pendrive)](docs/PORTABLE_GUIDE.md) · [Problemas comuns](docs/TROUBLESHOOTING.md) · [Perguntas frequentes](docs/FAQ.md) · [Dependências](docs/DEPENDENCIES.md)
 - [Relatório técnico](docs/TECHNICAL_REPORT.md)
 
 Licença: MIT (veja [LICENSE](LICENSE)). O XMRig é GPL-3.0 e é baixado separadamente, sob demanda.

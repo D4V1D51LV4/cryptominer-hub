@@ -113,7 +113,13 @@ impl Installer {
             for e in rd.flatten() {
                 let m = e.path().join("manifest.json");
                 if let Ok(t) = std::fs::read_to_string(&m) {
-                    if let Ok(im) = serde_json::from_str::<InstalledMiner>(&t) {
+                    if let Ok(mut im) = serde_json::from_str::<InstalledMiner>(&t) {
+                        // Recalcula o caminho do executável a partir da pasta ATUAL do manifesto.
+                        // Assim a instalação funciona mesmo movida de lugar (ex.: pendrive que troca
+                        // de letra de unidade entre computadores).
+                        if let Some(name) = im.executable.file_name() {
+                            im.executable = e.path().join(name);
+                        }
                         if im.executable.exists() {
                             out.push(im);
                         }

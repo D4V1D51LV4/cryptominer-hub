@@ -1,5 +1,14 @@
 # Changelog
 
+## Não lançado
+- **Versão portátil (pendrive):** roda do próprio local sem instalar, dados ao lado do
+  executável, WebView2 e XMRig embutidos, carteira/pool/perfil pré-definidos, início
+  automático opcional (janela sempre visível) e parada ao remover o pendrive. Script
+  `scripts/make-portable.ps1` e [guia](docs/PORTABLE_GUIDE.md). Validado no pendrive real
+  (E:): abriu, minerou sozinho para a carteira do usuário na SupportXMR e parou ao fechar.
+- Instalador do minerador resolve o caminho do executável pela pasta atual, então a
+  instalação funciona mesmo movida de lugar (pendrive que troca de letra de unidade).
+
 ## 1.0.0 — 2026-12-02
 ### Desktop
 - Assistente de 9 etapas, modos Simples/Avançado, 12 telas (Painel, Mineração, Meu computador, Moedas, Pools, Carteiras, Calculadora, Histórico, Conectar smartphone, Configurações, Ajuda).

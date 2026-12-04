@@ -39,6 +39,8 @@ Data: 2026-12-02 · Ambiente de desenvolvimento: Windows 11 Home (26300), Intel 
 | Linux AppImage/DEB | **Não gerados localmente** | não há Linux/WSL nesta máquina; script e workflow de CI prontos |
 | macOS | Não implementado/testado | catálogo já contém builds macOS do XMRig |
 
+| Versão portátil (pendrive) | **Implementado e testado** | Montada no pendrive real (E:, NTFS): roda do próprio local, dados em `data/` no pendrive, WebView2 embutido (`runtime/webview2`), XMRig verificado pré-colocado, `config.json` com carteira/pool/perfil. Abriu com o WebView2 do pendrive, iniciou sozinha (~60–67 H/s, SupportXMR, carteira do usuário), aviso "MODO PORTÁTIL" visível, temperatura lida (83 °C), parou ao fechar. Instalador resolve o caminho do XMRig pela pasta atual (robusto a troca de letra de unidade) |
+
 ## 3. Mineradores e moedas
 - **XMRig 6.27.0** (GPL-3.0) — CPU, RandomX. Taxa de doação 1% (mínimo dos binários oficiais).
 - **Monero (XMR)** — perfil validado (CPU). **Bitcoin** — apenas "monitoramento ASIC" (não minerável em PC). Nenhuma moeda sem PoW é listada como minerável.

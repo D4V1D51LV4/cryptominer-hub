@@ -64,6 +64,25 @@ function PairRequestDialog() {
   );
 }
 
+function PortableBanner() {
+  const [info, setInfo] = useState<{ wallet: string; pool_id: string; auto_start: boolean } | null>(null);
+  useEffect(() => {
+    api.appInfo().then((i: any) => i?.portable && setInfo(i.portable)).catch(() => {});
+    const un = on<any>("portable-mode", (p) => p && setInfo(p));
+    return () => void un.then((f) => f());
+  }, []);
+  if (!info) return null;
+  return (
+    <div className="alert info" style={{ marginBottom: 14, display: "flex", gap: 10, alignItems: "center" }}>
+      <span className="tag blue">MODO PORTÁTIL</span>
+      <span>
+        Minerando para <b className="mono">{info.wallet}</b>{info.auto_start ? " (início automático)" : ""}. Tudo é salvo no pendrive.
+        Para parar: feche esta janela ou remova o pendrive com segurança. Use somente nos seus próprios computadores.
+      </span>
+    </div>
+  );
+}
+
 function Shell() {
   const { page, go, snapshot, settings, saveSettings, advanced } = useApp();
   const Pages: Record<Page, () => JSX.Element> = {
@@ -100,6 +119,7 @@ function Shell() {
         </button>
       </aside>
       <main className="main">
+        <PortableBanner />
         <P />
       </main>
       <PairRequestDialog />

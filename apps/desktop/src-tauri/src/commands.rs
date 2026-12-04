@@ -36,6 +36,7 @@ pub fn app_info(st: S<'_>) -> Value {
         "os": chm_hardware::os_family(),
         "arch": chm_hardware::normalized_arch(),
         "db_schema": st.db.schema_version().unwrap_or(0),
+        "portable": st.db.kv_get("portable").ok().flatten().and_then(|s| serde_json::from_str::<Value>(&s).ok()),
     })
 }
 
