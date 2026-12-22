@@ -1,5 +1,8 @@
 # Componentes de terceiros
 
+O código deste projeto usa a [licença MIT](LICENSE). Os componentes abaixo, inclusive o XMRig
+(GPL-3.0, baixado sob demanda), mantêm as próprias licenças.
+
 ## Minerador (baixado sob demanda, NÃO embutido no instalador)
 
 | Componente | Licença | Origem oficial | Verificação |
